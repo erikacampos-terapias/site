@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lume: relógio e timer silencioso para sessões</title>
+  <meta name="description" content="Relógio, cronômetro e timer para a mesa do consultório. A tela fica acesa a sessão inteira e o fim do tempo é avisado com luz, sem som.">
+  <meta property="og:title" content="Lume">
+  <meta property="og:description" content="Relógio, cronômetro e timer silencioso para sessões.">
+  <link rel="icon" type="image/png" href="lume-app/icons/icon-192.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300..600&family=Jost:wght@400;500&display=swap" rel="stylesheet">
+
+  <style>
+    /* ===== Paleta da identidade Erika Campos Terapias ===== */
+    :root {
+      --verde-escuro: #3D5A45;
+      --verde-medio: #6B8F71;
+      --terracota: #C1694F;
+      --terracota-clara: #D98B6E;
+      --creme: #F6F1E7;
+      --carvao: #2B2620;
+      --linha: #E3DACB;
+      --ease: cubic-bezier(.22, 1, .36, 1);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--creme);
+      color: var(--carvao);
+      font-family: "Jost", system-ui, sans-serif;
+      font-size: clamp(1rem, .95rem + .3vw, 1.125rem);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2 {
+      font-family: "Fraunces", Georgia, serif;
+      font-weight: 400;
+      line-height: 1.1;
+      margin: 0;
+    }
+    h2 { font-size: clamp(1.6rem, 1.2rem + 1.6vw, 2.4rem); margin-bottom: .6em; }
+    h3 { font-family: "Jost", sans-serif; font-weight: 500; font-size: 1em; margin: 0 0 .2em; }
+    p { margin: 0 0 1em; }
+
+    /* Links em verde escuro com sublinhado terracota: terracota pura
+       em texto pequeno sobre o creme fica com pouco contraste */
+    a {
+      color: var(--verde-escuro);
+      text-decoration-color: var(--terracota);
+      text-underline-offset: .2em;
+      text-decoration-thickness: 1px;
+      transition: text-decoration-thickness .3s var(--ease);
+    }
+    a:hover { text-decoration-thickness: 2px; }
+    :focus-visible { outline: 2px solid var(--terracota); outline-offset: 3px; }
+
+    .wrap { width: min(100% - 40px, 1080px); margin-inline: auto; }
+    .texto { max-width: 62ch; }
+
+    /* ===== Abertura ===== */
+    .abertura {
+      padding-block: 48px;
+      display: grid;
+      gap: 40px;
+      align-items: center;
+    }
+    @media (min-width: 900px) {
+      .abertura { grid-template-columns: 5fr 6fr; padding-block: 80px 72px; gap: 56px; }
+    }
+    .abertura h1 {
+      font-size: clamp(3.5rem, 2rem + 7vw, 7rem);
+      font-weight: 300;
+      font-variation-settings: "opsz" 144;
+      letter-spacing: -.02em;
+      margin-bottom: .25em;
+    }
+    .abertura .lead { font-size: 1.15em; max-width: 34ch; }
+
+    .botao {
+      display: inline-block;
+      margin-top: 1em;
+      padding: .85em 1.6em;
+      background: var(--terracota);
+      color: var(--creme);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 1.1em;
+      border-radius: 999px;
+      transition: background-color .3s var(--ease), transform .3s var(--ease);
+    }
+    .botao:hover { background: color-mix(in srgb, var(--terracota) 85%, var(--carvao)); color: var(--creme); transform: translateY(-2px); }
+    .nota { font-size: .9em; color: var(--verde-escuro); margin-top: 1em; }
+
+    /* ===== O celular sobre a mesa ===== */
+    /* A demonstração só aparece em telas largas. No celular o app
+       reduzido ficaria com botões pequenos demais para tocar. */
+    .objeto { margin: 0; display: none; }
+    @media (min-width: 900px) { .objeto { display: block; } }
+    .celular {
+      position: relative;
+      aspect-ratio: 844 / 390;
+      background: #000;
+      border-radius: 7% / 15%;
+      border: 10px solid #1d1a16;
+      box-shadow:
+        0 1px 0 rgba(255,255,255,.08) inset,
+        0 30px 40px -22px rgba(43,38,32,.55),
+        0 60px 80px -40px rgba(43,38,32,.35);
+      overflow: hidden;
+    }
+    /* O app roda no tamanho de um celular real (844×390) e é
+       reduzido para caber no desenho, mantendo as proporções */
+    .celular iframe {
+      position: absolute;
+      top: 0; left: 0;
+      width: 844px;
+      height: 390px;
+      border: 0;
+      transform-origin: top left;
+      transform: scale(var(--escala, .6));
+    }
+    .objeto figcaption { text-align: center; font-size: .9em; color: var(--verde-escuro); margin-top: 16px; }
+
+    /* ===== Seções ===== */
+    section { padding-block: 40px; border-top: 1px solid var(--linha); }
+    @media (min-width: 900px) { section { padding-block: 64px; } }
+
+    .modos {
+      display: grid;
+      gap: 24px;
+      margin-top: 24px;
+    }
+    @media (min-width: 760px) { .modos { grid-template-columns: repeat(3, 1fr); } }
+    .modos p { margin: 0; }
+
+    .passos { display: grid; gap: 24px 40px; margin-top: 24px; }
+    @media (min-width: 760px) { .passos { grid-template-columns: 1fr 1fr; } }
+    .passos ol { padding-left: 1.2em; margin: 0; }
+    .passos li { margin-bottom: .4em; }
+
+    .dica {
+      margin-top: 32px;
+      padding: 24px 28px;
+      background: var(--linha);
+      border-radius: 12px;
+      max-width: 62ch;
+    }
+    .dica p:last-child { margin-bottom: 0; }
+
+    footer {
+      padding-block: 32px;
+      border-top: 1px solid var(--linha);
+      font-size: .9em;
+      color: var(--verde-escuro);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * { transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <main>
+    <div class="wrap abertura">
+      <div>
+        <h1>Lume</h1>
+        <p class="lead">Relógio, cronômetro e timer para a mesa do consultório. A tela fica acesa a sessão inteira, e o fim do tempo é avisado com luz, sem som.</p>
+        <a class="botao" href="lume-app/">Abrir o Lume</a>
+        <p class="nota">Funciona no navegador do celular, sem loja de aplicativos.</p>
+      </div>
+
+      <figure class="objeto">
+        <div class="celular" id="celular">
+          <iframe data-src="lume-app/?demo" title="Demonstração do Lume funcionando" tabindex="0"></iframe>
+        </div>
+        <figcaption>É o app de verdade: clique na tela para ver os controles.<br>A demonstração precisa de internet.</figcaption>
+      </figure>
+    </div>
+
+    <section>
+      <div class="wrap"><div class="texto">
+        <h2>Feito para o silêncio da sessão</h2>
+        <p>Um alarme que toca no fim de uma etapa tira do relaxamento quem está na maca. No Lume, quando o timer chega a zero, os números piscam devagar e a sala continua em silêncio. O aviso fica para quem está olhando a tela.</p>
+        <p>Com o celular deitado na mesa, os números aparecem grandes, em paisagem, sobre fundo preto. Enquanto o Lume está aberto, a tela não apaga nem bloqueia, então ninguém precisa encostar no aparelho no meio do atendimento.</p>
+        <p>Os tempos que você mais usa ficam a um toque. 30, 60 e 90 minutos já vêm prontos, e você pode guardar outros ou tirar os que não usa. Tocou no favorito, a contagem começa.</p>
+        <p>São seis cores para os números: filamento, sódio, neon, fósforo, mercúrio e luar. Em sala com pouca luz, escolha a que menos ofusca.</p>
+      </div></div>
+    </section>
+
+    <section>
+      <div class="wrap">
+        <h2>Três modos</h2>
+        <div class="modos">
+          <div>
+            <h3>Relógio</h3>
+            <p>Hora atual, com segundos. Bom para deixar à vista na recepção ou na sala.</p>
+          </div>
+          <div>
+            <h3>Cronômetro</h3>
+            <p>Conta a partir de zero. Mostra quanto durou cada etapa e pode ser pausado e retomado.</p>
+          </div>
+          <div>
+            <h3>Timer</h3>
+            <p>Conta de um tempo definido até zero e pisca ao terminar. Se você fechar o app, ele continua contando e mostra o fim quando você voltar.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="wrap">
+        <h2>Como instalar</h2>
+        <p class="texto">Instalado, o Lume ganha ícone próprio na tela inicial e abre mesmo sem internet. Esta página precisa de conexão; o app instalado, não. Funciona em Android com Chrome e em iPhone com iOS 16.4 ou mais recente.</p>
+        <div class="passos">
+          <div>
+            <h3>Android</h3>
+            <ol>
+              <li>Abra <a href="lume-app/">o Lume</a> no Chrome.</li>
+              <li>Toque no menu de três pontos.</li>
+              <li>Escolha “Instalar app”.</li>
+            </ol>
+          </div>
+          <div>
+            <h3>iPhone</h3>
+            <ol>
+              <li>Abra <a href="lume-app/">o Lume</a> no Safari.</li>
+              <li>Toque em Compartilhar.</li>
+              <li>Escolha “Adicionar à Tela de Início”.</li>
+            </ol>
+          </div>
+        </div>
+
+        <div class="dica">
+          <h3>Para as notificações também ficarem quietas</h3>
+          <p>Em celulares Samsung, abra o app Modos e Rotinas e crie uma rotina com a condição “app aberto”, escolhendo o Lume, e a ação “Não perturbe”. Quando você sai do Lume, a rotina se desfaz sozinha.</p>
+          <p>No iPhone, ligue o Não Perturbe pela Central de Controle antes de começar a sessão.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">O Lume foi feito por <a href="/">Erika Campos</a>.</div>
+  </footer>
+
+  <script>
+    const tela = document.getElementById("celular");
+    const frame = tela.querySelector("iframe");
+    const larga = matchMedia("(min-width: 900px)");
+
+    // Só baixa o app de demonstração quando ele vai aparecer,
+    // para não gastar dados nem bateria de quem abre no celular
+    function carregar() {
+      if (larga.matches && !frame.src) frame.src = frame.dataset.src;
+    }
+    carregar();
+    larga.addEventListener("change", carregar);
+
+    // Ajusta a escala do app para ocupar exatamente a tela do desenho
+    new ResizeObserver(([e]) => {
+      if (e.contentRect.width) tela.style.setProperty("--escala", e.contentRect.width / 844);
+    }).observe(tela);
+  </script>
+</body>
+</html>

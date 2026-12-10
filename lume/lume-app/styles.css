@@ -1,0 +1,247 @@
+/* Fonte local (funciona offline). Martian Mono, licença OFL — ver fonts/OFL.txt */
+@font-face {
+  font-family: "Martian Mono";
+  src: url("fonts/martian-mono-latin-200-normal.woff2") format("woff2");
+  font-weight: 200;
+  font-display: block;
+}
+@font-face {
+  font-family: "Martian Mono";
+  src: url("fonts/martian-mono-latin-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+
+:root {
+  --c: #FFB86B;        /* cor dos números, trocada pelo JS */
+  color-scheme: dark;
+}
+
+html, body {
+  margin: 0;
+  height: 100%;
+  background: #000;   /* preto de verdade: em tela OLED o pixel fica apagado */
+  overflow: hidden;
+  overscroll-behavior: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+/* O container ocupa a tela toda e vira referência para as unidades cqw/cqh */
+.app {
+  position: fixed;
+  inset: 0;
+  box-sizing: border-box;
+  container-type: size;
+  color: var(--c);
+  font-family: "Martian Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  padding:
+    max(12px, env(safe-area-inset-top))
+    max(20px, env(safe-area-inset-right))
+    max(12px, env(safe-area-inset-bottom))
+    max(20px, env(safe-area-inset-left));
+}
+
+/* Trava de paisagem para quando o sistema não obedece o manifest (iPhone,
+   ou navegador sem instalar): com o aparelho em pé, giramos o app 90°. */
+@media (orientation: portrait) {
+  .app {
+    inset: auto;
+    top: 0;
+    left: 0;
+    width: 100vh;
+    width: 100dvh;
+    height: 100vw;
+    transform-origin: top left;
+    transform: rotate(90deg) translateY(-100%);
+    /* Depois de girar, cada borda do app encosta numa borda física diferente */
+    padding:
+      max(12px, env(safe-area-inset-right))
+      max(20px, env(safe-area-inset-bottom))
+      max(12px, env(safe-area-inset-left))
+      max(20px, env(safe-area-inset-top));
+  }
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+button:focus-visible {
+  outline: 1px solid currentColor;
+  outline-offset: 4px;
+}
+
+/* ---------- Mostrador ---------- */
+.stage {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3cqh;
+}
+
+.readout {
+  display: flex;
+  align-items: baseline;
+  font-weight: 200;
+  font-size: min(18cqw, 50cqh);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  /* brilho discreto, como luz numa superfície escura */
+  text-shadow: 0 0 .07em color-mix(in srgb, var(--c) 40%, transparent);
+  /* deslocamento lento contra marca na tela (ver app.js) */
+  transform: translate(var(--dx, 0), var(--dy, 0));
+  transition: transform 3s ease-in-out;
+}
+.sep {
+  opacity: .32;
+  margin: 0 -.16em;
+}
+.grp { cursor: default; }
+.grp:disabled { opacity: 1; }
+
+/* Configurando o timer: grupos viram botões, o escolhido fica aceso */
+.readout.editing { font-size: min(18cqw, 40cqh); }
+.readout.editing .grp { cursor: pointer; opacity: .4; }
+.readout.editing .grp[aria-pressed="true"] {
+  opacity: 1;
+  text-decoration: underline;
+  text-decoration-thickness: .025em;
+  text-underline-offset: .14em;
+}
+
+/* Fim do timer: pisca 1x por segundo, sem som */
+.readout.done { animation: blink 1s steps(1, end) infinite; }
+@keyframes blink { 50% { opacity: .06; } }
+
+/* ---------- Ações (iniciar, pausar, zerar, ajustar) ---------- */
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 1.5em;
+  min-height: 48px;
+  font-weight: 400;
+  font-size: clamp(13px, 3.4cqh, 18px);
+  transition: opacity .5s;
+}
+.actions button {
+  min-height: 48px;
+  min-width: 48px;
+  padding: 0 .6em;
+  opacity: .6;
+  cursor: pointer;
+}
+.actions button.main { opacity: 1; }
+.actions button:disabled { opacity: .2; cursor: default; }
+.actions .step { font-size: 1.6em; font-weight: 200; }
+
+/* ---------- Tempos favoritos ---------- */
+.favs {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: .5em;
+  font-weight: 400;
+  font-size: clamp(12px, 3.2cqh, 16px);
+}
+.favs:empty { display: none; }
+.favs button {
+  min-height: 44px;
+  padding: 0 1.1em;
+  cursor: pointer;
+}
+/* o favorito é um "botão de luz": contorno fino da mesma cor dos números */
+.favs .fav {
+  border: 1px solid color-mix(in srgb, var(--c) 40%, transparent);
+  border-radius: 999px;
+}
+.favs .fav:active { background: color-mix(in srgb, var(--c) 15%, transparent); }
+.favs .fav.removing { border-style: dashed; opacity: .75; }
+.favs .tool { opacity: .5; }
+.favs .tool:disabled { opacity: .25; cursor: default; }
+
+/* ---------- Barra inferior ---------- */
+.rail {
+  position: absolute;
+  left: max(20px, env(safe-area-inset-left));
+  right: max(20px, env(safe-area-inset-right));
+  bottom: max(8px, env(safe-area-inset-bottom));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1em;
+  font-weight: 400;
+  font-size: clamp(11px, 3cqh, 14px);
+  transition: opacity .5s;
+}
+@media (orientation: portrait) {
+  .rail { left: 20px; right: 20px; bottom: 8px; }
+}
+.modes { display: flex; gap: .4em; }
+.modes button {
+  min-height: 44px;
+  padding: 0 .7em;
+  opacity: .45;
+  cursor: pointer;
+}
+.modes button[aria-pressed="true"] {
+  opacity: 1;
+  text-decoration: underline;
+  text-underline-offset: .4em;
+  text-decoration-thickness: 1px;
+}
+.wake { margin: 0; opacity: .4; white-space: nowrap; }
+
+.swatches { display: flex; }
+.swatches button {
+  width: 40px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.swatches button::before {
+  content: "";
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--s);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--s) 60%, transparent);
+}
+.swatches button[aria-pressed="true"]::before {
+  outline: 1px solid var(--s);
+  outline-offset: 4px;
+}
+
+/* Telas baixas: some o texto do status para não apertar a barra */
+@container (max-height: 300px) { .wake { display: none; } }
+/* Celulares estreitos: some o status e as bolinhas encostam mais */
+@container (max-width: 720px) {
+  .wake { display: none; }
+  .swatches button { width: 34px; }
+}
+
+/* Modo silencioso: tudo some, só os números ficam */
+.app.quiet .rail,
+.app.quiet .actions,
+.app.quiet .favs { opacity: 0; pointer-events: none; }
+.app.quiet { cursor: none; }
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .readout { transition: none; }
+}
