@@ -10,15 +10,15 @@ const posts = [
   {
     slug: "corpo-mente-emocoes-mtc",
     titulo: "Por que tratar o corpo, a mente e as emoções juntos",
-    resumo: "Por que a MTC pergunta sobre o seu sono quando você chega com dor no ombro, e o que isso muda no tratamento.",
+    resumo: "Por que a MTC pergunta sobre o seu sono quando você chega com dor no ombro e o que isso muda no tratamento.",
     tag: "Filosofia MTC",
     data: "2026-07-30",
     capa: "../assets/images/txt3umsistema.jpg"
   },
   {
     slug: "moxabustao-o-que-e",
-    titulo: "Moxabustão: o calor que trata a raiz do problema",
-    resumo: "Uma técnica milenar para dores de origem fria — explicada sem mistério, do que é feita até quando ela costuma ser indicada.",
+    titulo: "Quando o calor ajuda: do que é feita a moxa e quais as indicações",
+    resumo: "Do que é feita a moxa, como é uma sessão e em que situações a MTC costuma indicar o calor sobre os pontos do corpo.",
     tag: "Moxabustão",
     data: "2026-08-03",
     capa: "../assets/images/txt2moxa.jpg"
