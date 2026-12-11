@@ -15,14 +15,40 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
 <!-- ============================================================
-     MODELO DE POST — troque os 6 campos marcados com «...»
+     MODELO DE POST — troque tudo que está entre «...»
      e delete estes comentários no final.
+
+     CAMPOS:
+       «TÍTULO SEO»       → aparece na aba do navegador, no Google
+                            e na prévia do WhatsApp/redes. Pode ser
+                            igual ao título da página ou mais direto.
+       «TÍTULO NA PÁGINA» → o H1 que a pessoa lê no post. Pode ser
+                            mais editorial que o título SEO.
+                            Ex. (moxabustão):
+                              SEO:    "Moxabustão: do que é feita a moxa e quais as indicações"
+                              Página: "Quando o calor ajuda: do que é feita a moxa e quais as indicações"
+                            Se forem iguais, repita o mesmo texto.
+       «RESUMO CURTO»     → 1-2 frases. Mesmo texto no description
+                            e no og:description.
+       «NOME-DA-FOTO»     → nome do arquivo em assets/images/, sem .jpg
+       «SEU-SLUG»         → nome do arquivo deste post, sem .html
+       «CATEGORIA»        → ex: Moxabustão, Ansiedade, Filosofia MTC
+       «DATA»             → ex: 12 de agosto de 2026
+       «LINHA FINA»       → opcional (ver bloco no corpo)
+       «TEMA DO POST»     → usado na mensagem do WhatsApp do CTA
+
+     REGRAS DE TEXTO DO SITE:
+       - Não usar as palavras "cura" e "doença".
+       - Não confirmar nem negar uso de agulhas: usar
+         "estimulação de pontos meridianos" ou similar.
+       - Fechar o texto deixando claro que a terapia soma ao
+         acompanhamento médico, nunca substitui (ver bloco no fim).
      ============================================================ -->
 
-<title>«TÍTULO DO POST» — Erika Campos Terapias</title>
-<meta name="description" content="«RESUMO CURTO, 1-2 frases»">
-<meta property="og:title" content="«TÍTULO DO POST»">
-<meta property="og:description" content="«RESUMO CURTO, 1-2 frases»">
+<title>«TÍTULO SEO» — Erika Campos Terapias</title>
+<meta name="description" content="«RESUMO CURTO»">
+<meta property="og:title" content="«TÍTULO SEO»">
+<meta property="og:description" content="«RESUMO CURTO»">
 <meta property="og:image" content="https://erikacamposterapias.com.br/assets/images/«NOME-DA-FOTO».jpg">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Erika Campos Terapias">
@@ -52,27 +78,40 @@
 <div class="wrap" style="padding-block:56px 0;">
   <article>
     <div class="post-meta">
-      <span class="tag">«CATEGORIA, ex: Moxabustão»</span>
-      <span class="date">«ex: 12 de agosto de 2026»</span>
+      <span class="tag">«CATEGORIA»</span>
+      <span class="date">«DATA»</span>
     </div>
-    <h1>«TÍTULO DO POST»</h1>
+    <h1>«TÍTULO NA PÁGINA»</h1>
+
+    <!-- Linha fina / subtítulo abaixo do título (OPCIONAL — delete a linha se não tiver).
+         Ex. (ansiedade): "E o que fazer quando a crise chega." -->
+    <p class="post-lead">«LINHA FINA»</p>
+
     <p class="post-author">Por Erika Campos</p>
-    <div class="post-cover"><img src="../../assets/images/«NOME-DA-FOTO».jpg" alt="«TÍTULO DO POST»"></div>
+    <div class="post-cover"><img src="../../assets/images/«NOME-DA-FOTO».jpg" alt="«TÍTULO NA PÁGINA»"></div>
 
     <div class="post-body">
 
-      <!-- Parágrafo simples -->
+      <!-- Parágrafo de abertura -->
       <p>«texto do parágrafo»</p>
 
       <!-- Subtítulo dentro do post -->
       <h2>«subtítulo»</h2>
       <p>«texto do parágrafo»</p>
 
-      <!-- Lista com marcadores -->
+      <!-- Lista com marcadores (pode repetir o bloco quantas vezes precisar) -->
       <ul>
         <li>«item 1»</li>
         <li>«item 2»</li>
       </ul>
+
+      <!-- Link para outro post do site (OPCIONAL).
+           Sempre com o domínio completo, abrindo na mesma aba. -->
+      <p>«texto do parágrafo» <a href="https://erikacamposterapias.com.br/leituras/posts/«SLUG-DO-OUTRO-POST».html">«texto do link»</a>.</p>
+
+      <!-- Link para site externo (OPCIONAL).
+           Abre em nova aba: mantenha target="_blank" rel="noopener". -->
+      <p>«texto do parágrafo» <a href="«https://endereco-externo»" target="_blank" rel="noopener">«texto do link»</a>.</p>
 
       <!-- Foto no meio do texto (OPCIONAL — delete o bloco inteiro se não tiver foto aqui) -->
       <figure class="post-figure">
@@ -82,14 +121,24 @@
 
       <p>«texto do parágrafo»</p>
 
+      <!-- Fechamento: lembrete de cuidado (todos os posts têm).
+           Pode ser um parágrafo curto ou uma seção com h2 próprio,
+           quando o tema pedir (ex.: contraindicações, quando procurar
+           pronto atendimento, CVV 188). -->
+      <p>«texto deixando claro que a terapia soma ao acompanhamento médico, nunca no lugar dele»</p>
+
     </div>
 
     <div class="post-cta">
       <div>
         <h3 style="margin-bottom:6px;">Quer conversar sobre o seu caso?</h3>
-        <p style="margin-bottom:0;font-size:.92rem;">Agende uma avaliação pelo WhatsApp.</p>
+        <p style="margin-bottom:0;font-size:.92rem;">Agende uma sessão pelo WhatsApp.</p>
       </div>
-      <a class="btn" href="https://wa.me/5511975741435?text=Ol%C3%A1%2C%20Erika!%20Vim%20do%20blog%20e%20gostaria%20de%20agendar%20uma%20sess%C3%A3o." target="_blank" rel="noopener">Falar no WhatsApp</a>
+      <!-- Troque «TEMA DO POST» pelo assunto, com os espaços como %20 e acentos codificados.
+           Ex.: "sobre moxabustão" → sobre%20moxabust%C3%A3o
+           Acentos mais comuns: á=%C3%A1  ã=%C3%A3  â=%C3%A2  é=%C3%A9  ê=%C3%AA
+                                í=%C3%AD  ó=%C3%B3  õ=%C3%B5  ú=%C3%BA  ç=%C3%A7  vírgula=%2C -->
+      <a class="btn" href="https://wa.me/5511975741435?text=Ol%C3%A1%2C%20Erika!%20Vim%20do%20texto%20sobre%20«TEMA%20DO%20POST»%20e%20gostaria%20de%20agendar%20uma%20sess%C3%A3o." target="_blank" rel="noopener">Falar no WhatsApp</a>
     </div>
   </article>
 </div>
