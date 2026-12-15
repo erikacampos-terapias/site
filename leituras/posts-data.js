@@ -28,7 +28,7 @@ const posts = [
     slug: "o-que-e-qi",
     titulo: "O que a MTC chama de Qi",
     resumo: "Qi costuma ser traduzido como energia vital, mas a ideia é mais concreta do que parece. De onde ele vem, o que faz e como a MTC percebe quando falta ou trava.",
-    tag: "Conceitos da MTC",
+    tag: "Medicina Tradicional Chinesa",
     data: "2026-12-10",
     capa: "../assets/images/txt8qi.jpg"
   },
