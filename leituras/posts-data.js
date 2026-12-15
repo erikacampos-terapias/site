@@ -44,7 +44,7 @@ const posts = [
     slug: "corpo-mente-emocoes-mtc",
     titulo: "Por que tratar o corpo, a mente e as emoções juntos",
     resumo: "Por que a MTC pergunta sobre o seu sono quando você chega com dor no ombro e o que isso muda no tratamento.",
-    tag: "Filosofia MTC",
+    tag: "Medicina Tradicional Chinesa",
     data: "2026-07-30",
     capa: "../assets/images/txt3umsistema.jpg"
   },
