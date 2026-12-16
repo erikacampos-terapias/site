@@ -2,16 +2,6 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<script>
-  // Redireciona quem acessar pelo endereço antigo do GitHub Pages
-  // pro domínio novo, mantendo o caminho da página.
-  (function(){
-    if (location.hostname === 'erikacampos-terapias.github.io') {
-      var novoCaminho = location.pathname.replace(/^\/site/, '');
-      location.replace('https://erikacamposterapias.com.br' + novoCaminho + location.search + location.hash);
-    }
-  })();
-</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
 <!-- ============================================================
@@ -36,13 +26,34 @@
        «DATA»             → ex: 12 de agosto de 2026
        «LINHA FINA»       → opcional (ver bloco no corpo)
        «TEMA DO POST»     → usado na mensagem do WhatsApp do CTA
+       «DESCRIÇÃO DA FOTO» → texto alternativo da capa: descreva o que
+                            aparece na imagem (ex.: "Pernas de mulher
+                            deitada na espreguiçadeira em frente ao mar.").
+                            Serve para leitor de tela e para o Google.
 
      REGRAS DE TEXTO DO SITE:
        - Não usar as palavras "cura" e "doença".
-       - Não confirmar nem negar uso de agulhas: usar
-         "estimulação de pontos meridianos" ou similar.
-       - Fechar o texto deixando claro que a terapia soma ao
+       - Não prometer benefício de saúde sem fonte. Quando citar
+         pesquisa, linke a fonte (link externo, ver abaixo).
+       - Sem vírgula antes de "e".
+       - O título da página (H1) não repete a palavra da categoria
+         (ex.: categoria "Ansiedade" → H1 sem "ansiedade").
+       - Botão do WhatsApp: texto padrão "Agende uma sessão pelo WhatsApp."
+       - Links para outros posts: sempre com o domínio completo.
+       - Quando o tema tocar em saúde (ex.: ansiedade, dor forte,
+         medicação), fechar deixando claro que a terapia soma ao
          acompanhamento médico, nunca substitui (ver bloco no fim).
+         Em textos conceituais (ex.: Qi, estações), não é obrigatório.
+       - Sem script de redirecionamento do github.io: o endereço
+         oficial é erikacamposterapias.com.br.
+
+     DEPOIS DE PUBLICAR (4 arquivos):
+       1. leituras/posts/«SEU-SLUG».html  (este arquivo)
+       2. leituras/posts-data.js          (card na página Leituras:
+                                           slug, titulo, resumo, tag, data, capa)
+       3. sitemap.xml                     (nova <url> com lastmod = data do post)
+       4. index.html                      (vitrine da home, só se o post
+                                           entrar entre os 3 mais recentes)
      ============================================================ -->
 
 <title>«TÍTULO SEO» — Erika Campos Terapias</title>
@@ -88,7 +99,7 @@
     <p class="post-lead">«LINHA FINA»</p>
 
     <p class="post-author">Por Erika Campos</p>
-    <div class="post-cover"><img src="../../assets/images/«NOME-DA-FOTO».jpg" alt="«TÍTULO NA PÁGINA»"></div>
+    <div class="post-cover"><img src="../../assets/images/«NOME-DA-FOTO».jpg" alt="«DESCRIÇÃO DA FOTO»"></div>
 
     <div class="post-body">
 
@@ -99,7 +110,9 @@
       <h2>«subtítulo»</h2>
       <p>«texto do parágrafo»</p>
 
-      <!-- Lista com marcadores (pode repetir o bloco quantas vezes precisar) -->
+      <!-- Lista com marcadores (pode repetir o bloco quantas vezes precisar).
+           Opcional: negrito na abertura do item, como no post do verão:
+           <li><strong>«abertura.»</strong> «resto do item»</li> -->
       <ul>
         <li>«item 1»</li>
         <li>«item 2»</li>
@@ -121,7 +134,8 @@
 
       <p>«texto do parágrafo»</p>
 
-      <!-- Fechamento: lembrete de cuidado (todos os posts têm).
+      <!-- Fechamento: lembrete de cuidado (OPCIONAL — use quando o tema
+           tocar em saúde; delete o bloco se o texto for conceitual).
            Pode ser um parágrafo curto ou uma seção com h2 próprio,
            quando o tema pedir (ex.: contraindicações, quando procurar
            pronto atendimento, CVV 188). -->
