@@ -1,7 +1,7 @@
 const posts = [
 /*  {
     slug: "verao-medicina-chinesa",
-    titulo: "O verão na Medicina Chinesa: a estação do Coração",
+    titulo: "Verão: a estação do Coração",
     resumo: "Na MTC, o verão é a estação do Fogo e do Coração. O que isso diz sobre o calor, o sono e a vontade de tomar tudo gelado?",
     tag: "Estações",
     data: "2026-12-17",
